@@ -5,25 +5,25 @@
 			"type": "class",
 			"src": "classes/type.productcollection.class.php",
 			"dest": "classes/items/type.productcollection.class.php",
-			"digest": "sha256:5506a6bdd5d60422847d30d76af54f6e24d82be72350a3767fc339ef17df2175"
+			"digest": "sha256:b44a87999ab43034cd71268d41ba947234da43ef0c2d971149293b522a74c2e9"
 		},
 		{
 			"type": "backend-controller",
 			"src": "www/janitor/productcollection.php",
 			"dest": "www/janitor/productcollection.php",
-			"digest": "sha256:1aac80f4bdf6718474beb6dfbad357dfc344d890560c6325adf35f2f228db0ca"
+			"digest": "sha256:8b5f66f318d0d9d2c7e90cbb755a3e53f535ad27e91234f7c74899333906cdca"
 		},
 		{
 			"type": "backend-template",
 			"src": "templates/janitor/productcollection/list.php",
 			"dest": "templates/janitor/productcollection/list.php",
-			"digest": "sha256:2eaa61529e31435804c13a114988c9c18a3ddd3c0cc59cc51d92a443b389834f"
+			"digest": "sha256:20c0bb2e5ca33c25ee47fa8846c34ce8aeaef748ee46b8ad2c4133fccef15755"
 		},
 		{
 			"type": "backend-template",
 			"src": "templates/janitor/productcollection/edit.php",
 			"dest": "templates/janitor/productcollection/edit.php",
-			"digest": "sha256:9c5dd5c3c2863626d5d44fe5036bfa69284a8cca640a30f17e6d7bf9506b210e"
+			"digest": "sha256:9ce6103bf2b3d899e82c5c6b36a71e87c0c51b26b6904ae6e94cfea6fbe2b47c"
 		},
 		{
 			"type": "backend-template",
@@ -53,19 +53,19 @@
 			"type": "controller",
 			"src": "www/collection.php",
 			"dest": "www/collection.php",
-			"digest": "sha256:b649d6832ed55a313caf7600ff7eac2c27540efb56883958de25166a2e3e97a0"
+			"digest": "sha256:1dddedb9cb5051747ca95fea6d56523e1c4644ffa40582bbca79de65cb8a8e6b"
 		},
 		{
 			"type": "template",
 			"src": "templates/productcollection/index.php",
 			"dest": "templates/productcollection/index.php",
-			"digest": "sha256:a71eb75dbd367d8b904e3b5c77ee4cbab5f74c76da2e5ea9090dc23979f2feec"
+			"digest": "sha256:429603432f21982a9fdf38c3f5ed6e31072fedb6510133d08b631d6601cb9584"
 		},
 		{
 			"type": "template",
 			"src": "templates/productcollection/view.php",
 			"dest": "templates/productcollection/view.php",
-			"digest": "sha256:d8bc5ed08d5f3966c8451c949a88ad58e0cedb7084c7acb07ce49ba428da77ba"
+			"digest": "sha256:2b0e4471b3962af4513bb0a95eff6c8d9277a7b0e636110e679fdc5d7172c942"
 		},
 		{
 			"type": "data-model",
