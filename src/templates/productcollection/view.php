@@ -4,6 +4,7 @@ global $itemtype;
 
 
 $sindex = $action[0];
+$variant_id = isset($action[1]) ? $action[1] : "";
 
 
 $pagination_pattern = [
@@ -26,20 +27,20 @@ $pagination_items = items()->paginate($pagination_pattern);
 
 if($pagination_items && $pagination_items["range_items"]) {
 
-	$item = $pagination_items["range_items"][0];
+	$collection = $pagination_items["range_items"][0];
 
-	$this->pageTitle($item["name"]);
-	$this->bodyClass($item["classname"] ? $item["classname"] : "services");
-	$this->sharingMetaData($item);
+	$this->pageTitle($collection["name"]);
+	$this->bodyClass($collection["classname"] ? $collection["classname"] : "productcollections");
+	$this->sharingMetaData($collection);
 
 	// set related pattern
 	$related_pattern = [
-		"itemtype" => $item["itemtype"], 
-		"tags" => $item["tags"], 
-		"exclude" => $item["id"]
+		"itemtype" => $collection["itemtype"], 
+		"tags" => $collection["tags"], 
+		"exclude" => $collection["id"]
 	];
 
-	$related_title = "Related services";
+	$related_title = "Related products";
 
 }
 else {
@@ -60,55 +61,121 @@ $related_pattern["extend"] = [
 // get related items
 $related_items = items()->getRelatedItems($related_pattern);
 
+
+
+$lowest_price = shop()->getPrice($collection["item_id"]);
+$multiple_prices = false;
+foreach($collection["items"] as $product) {
+	$product_price = shop()->getPrice($product["item_id"]);
+	// debug([$product_price]);
+	if(!$lowest_price || ($product_price && $product_price["price"] < $lowest_price["price"])) {
+		$lowest_price = $product_price;
+	}
+
+	if($lowest_price && $product_price && $product_price["price"] !== $lowest_price["price"]) {
+		$multiple_prices = true;
+	}
+
+}
+// debug([$lowest_price]);
+
 ?>
 
-<div class="scene product i:productitem">
+<div class="scene product productcollection i:productcollectionitem">
 
-<? if($item):
-	$media = items()->sliceMediae($item, "single_media"); ?>
+<? if($collection):
+	// $media = items()->sliceMediae($collection, "single_media");
+	?>
 
-	<div class="article id:<?= $item["item_id"] ?> product" itemscope itemtype="http://schema.org/Product">
+	<div class="productcollection" data-pathname="<?= html()->path."/".$sindex ?>" data-variant-id="<?= $variant_id ?>">
 
 		<?= HTML()->renderSnippet("snippets/tags.php", [
-			"item" => $item,
+			"item" => $collection,
 			"context" => [$itemtype],
 			"default" => [HTML()->path, translate("All products")]
 		]) ?>
 
 
-		<?= HTML()->renderSnippet("snippets/media.php", [
-			"item" => $item,
+		<?/*= HTML()->renderSnippet("snippets/media.php", [
+			"item" => $collection,
 			"media" => $media,
-		]) ?>
+		])*/ ?>
 
 
-		<h1 itemprop="name"><?= $item["name"] ?></h1>
+		<h1 itemprop="name"><?= $collection["name"] ?></h1>
 
 
-		<?= HTML()->renderSnippet("snippets/productinfo.php", [
-			"item" => $item,
-			"media" => $media,
-		]) ?>
+		<div class="price">
+			<h2>Price</h2>
+<?		if($multiple_prices): ?>
+			<p>From <?= formatPrice($lowest_price); ?></p>
+<?		else: ?>
+			<p><?= formatPrice($lowest_price); ?></p>
+<?		endif; ?>
+		</div>
 
 
-		<?= HTML()->renderSnippet("snippets/offer.php", [
-			"item" => $item,
-		]) ?>
+		<div class="color options" data-property="color">
+			<h2>Choose color</h2>
+		</div>
+
+		<div class="size options" data-property="size">
+			<h2>Choose size</h2>
+		</div>
+
+		<ul class="products">
+<?		foreach($collection["items"] as $product):
+			$media = items()->getFirstMedia($collection, "single_media"); ?>
+			<li class="variant" data-item-id="<?= $product["item_id"] ?>" itemscope itemtype="http://schema.org/Product">
+
+				<?= HTML()->renderSnippet("snippets/tags.php", [
+					"item" => $product,
+					"context" => ["size","color"],
+				]) ?>
+
+				<?= HTML()->renderSnippet("snippets/productinfo.php", [
+					"item" => $product,
+					"media" => $media,
+				]) ?>
 
 
-		<?= shop()->formStart("/shop/addToCart", array("class" => "add_to_cart labelstyle:inject")) ?>
-			<?= shop()->input("quantity", array("value" => 1, "type" => "hidden")); ?>
-			<?= shop()->input("item_id", array("value" => $item["item_id"], "type" => "hidden")); ?>
+				<?= HTML()->renderSnippet("snippets/offer.php", [
+					"item" => $product,
+					"collection" => $collection,
+				]) ?>
+
+
+				<?= HTML()->renderSnippet("snippets/mediae.php", [
+					"item" => $product,
+				]) ?>
+
+			</li>
+<? 		endforeach; ?>
+		</ul>
+
+		<?= shop()->formStart("/shop/addToCart", ["class" => "add_to_cart"]) ?>
+			<?= shop()->input("quantity", ["value" => 1, "type" => "hidden"]); ?>
+			<?= shop()->input("item_id", ["type" => "hidden"]); ?>
+			<? /*= shop()->input("collection_id", ["value" => $collection["item_id"], "type" => "hidden"]);*/ ?>
 
 			<ul class="actions">
-				<?= shop()->submit("Add to cart", array("class" => "primary", "wrapper" => "li.add")) ?>
+				<?= shop()->submit("Add to cart", ["class" => "primary disabled", "wrapper" => "li.add"]) ?>
 			</ul>
 		<?= shop()->formEnd() ?>
 
 
 		<div class="articlebody" itemprop="articleBody">
-			<?= $item["html"] ?>
+			<?= $collection["html"] ?>
 		</div>
+
+		<div class="shipping">
+			<p>Read about <a href="/terms">shipping</a>.</p>
+		</div>
+
+		<?= HTML()->renderSnippet("snippets/mediae.php", [
+			"class" => "main",
+			"item" => $collection,
+		]) ?>
 
 	</div>
 
@@ -124,7 +191,7 @@ $related_items = items()->getRelatedItems($related_pattern);
 <? else: ?>
 
 	<h1>Technology has limits</h1>
-	<p>We could not find the specified service.</p>
+	<p>We could not find the specified product.</p>
 
 <? endif; ?>
 

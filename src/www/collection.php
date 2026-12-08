@@ -1,7 +1,12 @@
 <?php
 $controller_type = "item";
 $controller_itemtype = "productcollection";
-$controller_favors = ["view" => "product collection", "list" => "List products"];
+// $controller_favors = ["view" => "product collection", "list" => "List products"];
+
+$controller_flavors = [
+	"" => "[page:Products][template:productcollection/index.php]",
+	"/[sindex]" => "[productcollection][template:productcollection/view.php]",
+];
 
 $access_item = false;
 if(isset($read_access) && $read_access) {

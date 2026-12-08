@@ -101,6 +101,7 @@ class TypeProductcollection extends Itemtype {
 	}
 
 	function get($item_id, $_options = false) {
+		// debug(["get", $_options]);
 
 		$query = new Query();
 
@@ -111,12 +112,12 @@ class TypeProductcollection extends Itemtype {
 
 			$item["items"] = [];
 
-			$sql = "SELECT * FROM ".$this->db_items." WHERE item_id = $item_id ORDER BY position";
+			$sql = "SELECT * FROM ".$this->db_items." WHERE item_id = $item_id ORDER BY position ASC";
 			// debug([$sql]);
 			if($query->sql($sql)) {
 				$items = $query->results();
-				foreach($items as $item) {
-					$item["items"][] = items()->getItem(["id" => $item["item_id"], $_options]);
+				foreach($items as $collection_item) {
+					$item["items"][] = items()->getItem(["id" => $collection_item["product_id"], "extend" => $_options]);
 				}
 			}
 
@@ -126,19 +127,32 @@ class TypeProductcollection extends Itemtype {
 
 	}
 
+	function getItemCollectionId($item_id) {
+
+		$query = new Query();
+
+		$sql = "SELECT item_id FROM ".$this->db_items." WHERE product_id = $item_id";
+		if($query->sql($sql)) {
+			return $query->result(0, "item_id");
+		}
+
+		return false;
+	}
 
 	function API_add($action) {
+		// debug(["API_add"]);
+
 		// Get posted values to make them available for models
 		$this->getPostedEntities();
 
 		// does values validate
-		if(count($action) === 1 && $this->validateList(array("item_id", "product_id"))) {
+		if(count($action) === 1 && $this->validateList(["item_id", "product_id"])) {
 
 			$item_id = $this->getProperty("item_id", "value");
 			$product_id = $this->getProperty("product_id", "value");
 
 			$result = $this->add([
-				"productcollect_id" => $item_id,
+				"productcollection_id" => $item_id,
 				"product_id" => $product_id,
 			]);
 
@@ -155,7 +169,7 @@ class TypeProductcollection extends Itemtype {
 	}
 
 	/**
-	* Delete item function
+	* Add product to collection
 	*/
 	function add($_options = false) {
 
@@ -203,4 +217,130 @@ class TypeProductcollection extends Itemtype {
 		return false;
 	}
 
+
+	function API_remove($action) {
+		// debug(["API_remove"]);
+
+		// Get posted values to make them available for models
+		$this->getPostedEntities();
+
+		// does values validate
+		if(count($action) === 1 && $this->validateList(["item_id", "product_id"])) {
+
+			$item_id = $this->getProperty("item_id", "value");
+			$product_id = $this->getProperty("product_id", "value");
+
+			$result = $this->remove([
+				"productcollection_id" => $item_id,
+				"product_id" => $product_id,
+			]);
+
+			if($result) {
+				message()->addMessage("Product removed from collection");
+				return $result;
+			}
+
+		}
+
+		message()->addMessage("Product could not be removed", array("type" => "error"));
+		return false;
+
+	}
+
+	/**
+	* Remove product from collection
+	*/
+	function remove($_options = false) {
+
+		$productcollection_id = false;
+		$product_id = false;
+
+		// overwrite defaults
+		if($_options !== false) {
+			foreach($_options as $_option => $_value) {
+				switch($_option) {
+
+					case "productcollection_id"       : $productcollection_id         = $_value; break;
+					case "product_id"                 : $product_id                   = $_value; break;
+
+				}
+			}
+		}
+
+
+		if($productcollection_id && $product_id) {
+
+			$query = new Query();
+
+			// delete item + itemtype + files
+			$sql = "DELETE FROM ".$this->db_items." WHERE item_id = $productcollection_id AND product_id = $product_id";
+			// debug([$sql]);
+			if($query->sql($sql)) {
+
+				// add log
+				logger()->addLog("Productcollection->remove, item_id: $productcollection_id, product_id: $product_id");
+
+				return true;
+
+			}
+
+		}
+
+		return false;
+	}
+
+	// Update collection order
+	function API_updateCollectionOrder($action) {
+
+		$order_list = getPost("order");
+		if(count($action) == 1 && $order_list) {
+
+			$result = $this->updateCollectionOrder([
+				"order_list" => $order_list,
+			]);
+
+			if($result) {
+				message()->addMessage("Order updated");
+				return $result;
+			}
+
+		}
+
+		message()->addMessage("Order could not be updated - please refresh your browser", array("type" => "error"));
+		return false;
+	}
+
+	function updateCollectionOrder($_options = false) {
+
+		$order_list = false;
+
+		// overwrite defaults
+		if($_options !== false) {
+			foreach($_options as $_option => $_value) {
+				switch($_option) {
+
+					case "order_list"       : $order_list         = $_value; break;
+
+				}
+			}
+		}
+
+
+		if($order_list) {
+
+			$query = new Query();
+			$order = explode(",", $order_list);
+
+			for($i = 0; $i < count($order); $i++) {
+				$product_id = $order[$i];
+				$sql = "UPDATE ".$this->db_items." SET position = ".($i+1)." WHERE product_id = ".$product_id;
+				$query->sql($sql);
+			}
+
+			return true;
+		}
+
+		return false;
+
+	}
 }
